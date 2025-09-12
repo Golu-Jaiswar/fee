@@ -112,7 +112,7 @@ export function StudentActions({ student }: StudentActionsProps) {
                 <DialogDescription>
                     Update the details for {student.name}.
                 </DialogDescription>
-            </Header>
+            </DialogHeader>
             <StudentForm student={student} setDialogOpen={setIsEditOpen} />
         </DialogContent>
       </Dialog>
