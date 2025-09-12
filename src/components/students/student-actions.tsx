@@ -34,14 +34,22 @@ import type { Student } from "@/lib/types"
 import { StudentForm } from "./student-form"
 import { PaymentManager } from "./payment-manager"
 import { toast } from "@/hooks/use-toast"
+import { deleteStudent } from "@/lib/data"
 
 interface StudentActionsProps {
-  student: Student
+  student: Student;
+  onUpdate: () => void;
 }
 
-export function StudentActions({ student }: StudentActionsProps) {
+export function StudentActions({ student, onUpdate }: StudentActionsProps) {
   const [isPaymentsOpen, setIsPaymentsOpen] = React.useState(false);
   const [isEditOpen, setIsEditOpen] = React.useState(false);
+
+  const handleDelete = () => {
+    deleteStudent(student.id);
+    toast({ title: "Student Deleted", description: `${student.name} has been deleted.`});
+    onUpdate();
+  }
 
   return (
     <>
@@ -85,7 +93,7 @@ export function StudentActions({ student }: StudentActionsProps) {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction 
               className="bg-destructive hover:bg-destructive/90"
-              onClick={() => toast({ title: "Student Deleted", description: `${student.name} has been deleted.`})}
+              onClick={handleDelete}
             >
               Continue
             </AlertDialogAction>
@@ -101,7 +109,7 @@ export function StudentActions({ student }: StudentActionsProps) {
                     Record new payments, view history, and send reminders.
                 </DialogDescription>
             </DialogHeader>
-            <PaymentManager student={student} />
+            <PaymentManager student={student} onPaymentUpdate={onUpdate} />
         </DialogContent>
       </Dialog>
       
@@ -113,7 +121,7 @@ export function StudentActions({ student }: StudentActionsProps) {
                     Update the details for {student.name}.
                 </DialogDescription>
             </DialogHeader>
-            <StudentForm student={student} setDialogOpen={setIsEditOpen} />
+            <StudentForm student={student} setDialogOpen={setIsEditOpen} onStudentUpdate={onUpdate} />
         </DialogContent>
       </Dialog>
     </>

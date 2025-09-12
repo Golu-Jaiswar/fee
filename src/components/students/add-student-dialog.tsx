@@ -12,7 +12,7 @@ import { StudentForm } from "./student-form"
 import { PlusCircle } from "lucide-react"
 import { useState } from "react"
 
-export function AddStudentDialog() {
+export function AddStudentDialog({ onStudentUpdate }: { onStudentUpdate: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -30,7 +30,7 @@ export function AddStudentDialog() {
             Fill in the details below to add a new student to your roster.
           </DialogDescription>
         </DialogHeader>
-        <StudentForm setDialogOpen={setIsOpen} />
+        <StudentForm setDialogOpen={setIsOpen} onStudentUpdate={onStudentUpdate} />
       </DialogContent>
     </Dialog>
   )

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { format } from "date-fns"
 
-import { type Student } from "@/lib/types"
+import { type Student, type Payment } from "@/lib/types"
 import { getPaymentStatus } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,13 +22,14 @@ import { toast } from "@/hooks/use-toast"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { ReminderDialog } from "./reminder-dialog"
+import { addPayment, payments } from "@/lib/data"
 
 const paymentFormSchema = z.object({
   amount: z.coerce.number().positive("Amount must be positive."),
 })
 type PaymentFormValues = z.infer<typeof paymentFormSchema>
 
-export function PaymentManager({ student }: { student: Student }) {
+export function PaymentManager({ student, onPaymentUpdate }: { student: Student, onPaymentUpdate: () => void }) {
   const [year, setYear] = React.useState(new Date().getFullYear())
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -38,12 +39,25 @@ export function PaymentManager({ student }: { student: Student }) {
   })
 
   function onSubmit(data: PaymentFormValues) {
-    // This is a mock submission. In a real app, you'd handle which month to apply the payment to.
+    const currentMonth = new Date().getMonth() + 1;
+    const currentYear = new Date().getFullYear();
+
+    const newPayment: Payment = {
+        id: Date.now().toString(),
+        studentId: student.id,
+        amount: data.amount,
+        date: new Date().toISOString().split('T')[0],
+        month: currentMonth,
+        year: currentYear,
+    };
+    addPayment(newPayment);
+
     toast({
       title: "Payment Recorded",
       description: `₹${data.amount} for ${student.name}.`,
     })
     form.reset({ amount: student.monthlyFee });
+    onPaymentUpdate();
   }
 
   return (
@@ -55,7 +69,7 @@ export function PaymentManager({ student }: { student: Student }) {
                     {/* Year navigation can be added here */}
                 </div>
                 {months.map(month => {
-                    const { totalPaid, outstanding, status } = getPaymentStatus(student.id, student.monthlyFee, month, year);
+                    const { totalPaid, outstanding, status } = getPaymentStatus(student.id, student.monthlyFee, month, year, payments);
                     let badgeVariant: "default" | "secondary" | "destructive" = "secondary";
                     if (status === "Paid" || status === "Overpaid") badgeVariant = "default";
                     if (status === "Unpaid" && new Date(year, month-1) < new Date()) badgeVariant = "destructive";

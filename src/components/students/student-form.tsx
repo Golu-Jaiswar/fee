@@ -26,6 +26,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { addStudent, updateStudent } from "@/lib/data"
 
 const studentFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -43,9 +44,10 @@ type StudentFormValues = z.infer<typeof studentFormSchema>
 interface StudentFormProps {
     student?: Student;
     setDialogOpen: (open: boolean) => void;
+    onStudentUpdate: () => void;
 }
 
-export function StudentForm({ student, setDialogOpen }: StudentFormProps) {
+export function StudentForm({ student, setDialogOpen, onStudentUpdate }: StudentFormProps) {
   const defaultValues: Partial<StudentFormValues> = student ? {
     ...student,
     registrationDate: new Date(student.registrationDate),
@@ -65,15 +67,27 @@ export function StudentForm({ student, setDialogOpen }: StudentFormProps) {
   })
 
   function onSubmit(data: StudentFormValues) {
-    // In a real app, this would be a server action call to save the data
+    const formattedDate = format(data.registrationDate, "yyyy-MM-dd");
+    
+    if (student) {
+        // Update existing student
+        updateStudent({ ...student, ...data, registrationDate: formattedDate });
+    } else {
+        // Add new student
+        const newStudent: Student = {
+            id: Date.now().toString(),
+            ...data,
+            registrationDate: formattedDate,
+        };
+        addStudent(newStudent);
+    }
+    
     toast({
       title: `${student ? "Student Updated" : "Student Added"}`,
       description: `${data.name}'s information has been saved.`,
     });
-    console.log({
-        ...data,
-        registrationDate: format(data.registrationDate, "yyyy-MM-dd"),
-    })
+
+    onStudentUpdate();
     setDialogOpen(false);
   }
 

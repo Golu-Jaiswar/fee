@@ -1,13 +1,13 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { payments, students } from "@/lib/data";
-import { type Student } from "./types";
+import { students } from "@/lib/data";
+import { type Student, type Payment } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function getPaymentStatus(studentId: string, monthlyFee: number, month: number, year: number) {
+export function getPaymentStatus(studentId: string, monthlyFee: number, month: number, year: number, payments: Payment[]) {
   const paymentsForMonth = payments.filter(p => p.studentId === studentId && p.month === month && p.year === year);
   const totalPaid = paymentsForMonth.reduce((acc, p) => acc + p.amount, 0);
   
@@ -43,6 +43,7 @@ export function getPaymentStatus(studentId: string, monthlyFee: number, month: n
 
 export function getOverallPaymentStatus(student: Student) {
     const { id, registrationDate, monthlyFee, openingBalance } = student;
+    const { payments } = require("./data");
 
     const regDate = new Date(registrationDate);
     const today = new Date();
@@ -55,8 +56,8 @@ export function getOverallPaymentStatus(student: Student) {
     const totalExpected = (totalMonths * monthlyFee) + openingBalance;
 
     const totalPaid = payments
-        .filter(p => p.studentId === id)
-        .reduce((sum, p) => sum + p.amount, 0);
+        .filter((p: Payment) => p.studentId === id)
+        .reduce((sum: number, p: Payment) => sum + p.amount, 0);
 
     const totalDue = totalExpected - totalPaid;
 

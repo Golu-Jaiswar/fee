@@ -70,9 +70,9 @@ export const columns: ColumnDef<Student>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => {
+    cell: ({ row, table }) => {
       const student = row.original;
-      return <StudentActions student={student} />;
+      return <StudentActions student={student} onUpdate={table.options.meta?.updateData} />;
     },
   },
 ]

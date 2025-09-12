@@ -24,11 +24,13 @@ import { Button } from "@/components/ui/button"
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  onDataUpdate: () => void;
 }
 
 export function StudentDataTable<TData, TValue>({
   columns,
   data,
+  onDataUpdate
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   
@@ -46,6 +48,9 @@ export function StudentDataTable<TData, TValue>({
         pagination: {
             pageSize: 5,
         }
+    },
+    meta: {
+      updateData: () => onDataUpdate(),
     }
   })
 
