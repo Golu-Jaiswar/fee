@@ -31,8 +31,10 @@ export const columns: ColumnDef<Student>[] = [
     {
     id: "totalPaid",
     header: "Total Paid",
-    cell: ({ row }) => {
-      const { totalPaid } = getOverallPaymentStatus(row.original);
+    cell: ({ row, table }) => {
+      // @ts-ignore
+      const { payments } = table.options.meta;
+      const { totalPaid } = getOverallPaymentStatus(row.original, payments);
       return new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
@@ -42,8 +44,10 @@ export const columns: ColumnDef<Student>[] = [
   {
     id: "totalDue",
     header: "Total Due",
-    cell: ({ row }) => {
-      const { totalDue } = getOverallPaymentStatus(row.original);
+    cell: ({ row, table }) => {
+      // @ts-ignore
+      const { payments } = table.options.meta;
+      const { totalDue } = getOverallPaymentStatus(row.original, payments);
        const formatted = new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
@@ -55,11 +59,13 @@ export const columns: ColumnDef<Student>[] = [
   {
     id: "status",
     header: "This Month's Status",
-    cell: ({ row }) => {
+    cell: ({ row, table }) => {
       const student = row.original;
       const currentMonth = new Date().getMonth() + 1;
       const currentYear = new Date().getFullYear();
-      const { status } = getPaymentStatus(student.id, student.monthlyFee, currentMonth, currentYear);
+      // @ts-ignore
+      const { payments } = table.options.meta;
+      const { status } = getPaymentStatus(student.id, student.monthlyFee, currentMonth, currentYear, payments);
 
       let badgeVariant: "default" | "secondary" | "destructive" = "secondary";
       if (status === "Paid" || status === "Overpaid") badgeVariant = "default";
@@ -72,7 +78,8 @@ export const columns: ColumnDef<Student>[] = [
     id: "actions",
     cell: ({ row, table }) => {
       const student = row.original;
-      return <StudentActions student={student} onUpdate={table.options.meta?.updateData} />;
+      // @ts-ignore
+      return <StudentActions student={student} onUpdate={table.options.meta?.updateData} students={table.options.meta?.students} payments={table.options.meta?.payments} />;
     },
   },
 ]

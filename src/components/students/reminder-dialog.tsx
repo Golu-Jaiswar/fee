@@ -10,13 +10,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { type Student } from "@/lib/types";
+import { type Student, type Payment } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { getPaymentStatus } from "@/lib/utils";
 import { generatePaymentReminder } from "@/ai/flows/personalized-payment-reminders";
 import { Loader2, Copy } from "lucide-react";
 
-export function ReminderDialog({ student }: { student: Student }) {
+export function ReminderDialog({ student, payments }: { student: Student, payments: Payment[] }) {
     const { toast } = useToast();
     const [isOpen, setIsOpen] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
@@ -24,7 +24,7 @@ export function ReminderDialog({ student }: { student: Student }) {
 
     const currentMonth = new Date().getMonth() + 1;
     const currentYear = new Date().getFullYear();
-    const { outstanding, totalPaid } = getPaymentStatus(student.id, student.monthlyFee, currentMonth, currentYear);
+    const { outstanding, totalPaid } = getPaymentStatus(student.id, student.monthlyFee, currentMonth, currentYear, payments);
     
     const hasOutstanding = outstanding > 0;
 

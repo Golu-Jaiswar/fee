@@ -30,7 +30,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
-import type { Student } from "@/lib/types"
+import type { Student, Payment } from "@/lib/types"
 import { StudentForm } from "./student-form"
 import { PaymentManager } from "./payment-manager"
 import { toast } from "@/hooks/use-toast"
@@ -38,10 +38,12 @@ import { deleteStudent } from "@/lib/data"
 
 interface StudentActionsProps {
   student: Student;
+  students: Student[];
+  payments: Payment[];
   onUpdate: () => void;
 }
 
-export function StudentActions({ student, onUpdate }: StudentActionsProps) {
+export function StudentActions({ student, students, payments, onUpdate }: StudentActionsProps) {
   const [isPaymentsOpen, setIsPaymentsOpen] = React.useState(false);
   const [isEditOpen, setIsEditOpen] = React.useState(false);
 
@@ -109,7 +111,7 @@ export function StudentActions({ student, onUpdate }: StudentActionsProps) {
                     Record new payments, view history, and send reminders.
                 </DialogDescription>
             </DialogHeader>
-            <PaymentManager student={student} onPaymentUpdate={onUpdate} />
+            <PaymentManager student={student} onPaymentUpdate={onUpdate} payments={payments} />
         </DialogContent>
       </Dialog>
       

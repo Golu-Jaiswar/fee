@@ -1,6 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { students } from "@/lib/data";
 import { type Student, type Payment } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -12,10 +11,10 @@ export function getPaymentStatus(studentId: string, monthlyFee: number, month: n
   const totalPaid = paymentsForMonth.reduce((acc, p) => acc + p.amount, 0);
   
   // For the current month's status, we also need to consider the balance from previous months.
-  const student = students.find(s => s.id === studentId);
+  const student = require('@/lib/data').students.find((s: Student) => s.id === studentId);
   if (!student) return { totalPaid: 0, outstanding: 0, status: "Unpaid" };
 
-  const overallStatus = getOverallPaymentStatus(student);
+  const overallStatus = getOverallPaymentStatus(student, payments);
   const outstanding = monthlyFee - totalPaid + Math.max(0, overallStatus.totalDue - (monthlyFee - totalPaid));
   
 
@@ -41,9 +40,8 @@ export function getPaymentStatus(studentId: string, monthlyFee: number, month: n
   return { totalPaid, outstanding, status };
 }
 
-export function getOverallPaymentStatus(student: Student) {
+export function getOverallPaymentStatus(student: Student, payments: Payment[]) {
     const { id, registrationDate, monthlyFee, openingBalance } = student;
-    const { payments } = require("./data");
 
     const regDate = new Date(registrationDate);
     const today = new Date();

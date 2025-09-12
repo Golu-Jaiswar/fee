@@ -2,25 +2,22 @@
 
 import * as React from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { students as initialStudents, payments as initialPayments } from "@/lib/data";
 import { StudentDataTable } from "@/components/students/student-data-table";
 import { columns } from "@/components/students/columns";
 import { getPaymentStatus } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Student, Payment } from "@/lib/types";
+import { students as initialStudents, payments as initialPayments } from "@/lib/data";
+
 
 export default function DashboardPage() {
   const [students, setStudents] = React.useState<Student[]>(initialStudents);
   const [payments, setPayments] = React.useState<Payment[]>(initialPayments);
 
-  // This function will be passed to child components to update the state
-  const updateStudents = (newStudents: Student[]) => {
-    setStudents(newStudents);
-  };
-
-  const updatePayments = (newPayments: Payment[]) => {
-    setPayments(newPayments);
+  const updateData = () => {
+    setStudents([...initialStudents]);
+    setPayments([...initialPayments]);
   };
 
   const currentMonth = new Date().getMonth() + 1;
@@ -35,7 +32,7 @@ export default function DashboardPage() {
   const unpaidStudents = studentsWithStatus.filter(s => s.status === 'Unpaid' || s.status === 'Partial');
 
   return (
-    <AppShell onStudentUpdate={() => setStudents([...initialStudents])}>
+    <AppShell onStudentUpdate={updateData}>
        <Card>
         <CardHeader>
           <CardTitle>Student Fee Status</CardTitle>
@@ -50,10 +47,10 @@ export default function DashboardPage() {
               <TabsTrigger value="paid">Paid ({paidStudents.length})</TabsTrigger>
             </TabsList>
             <TabsContent value="unpaid">
-                <StudentDataTable columns={columns} data={unpaidStudents} onDataUpdate={() => setStudents([...initialStudents])} />
+                <StudentDataTable columns={columns} data={unpaidStudents} onDataUpdate={updateData} students={students} payments={payments} />
             </TabsContent>
             <TabsContent value="paid">
-                <StudentDataTable columns={columns} data={paidStudents} onDataUpdate={() => setStudents([...initialStudents])} />
+                <StudentDataTable columns={columns} data={paidStudents} onDataUpdate={updateData} students={students} payments={payments} />
             </TabsContent>
           </Tabs>
         </CardContent>

@@ -20,16 +20,21 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
+import { Student, Payment } from "@/lib/types"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  students: Student[]
+  payments: Payment[]
   onDataUpdate: () => void;
 }
 
 export function StudentDataTable<TData, TValue>({
   columns,
   data,
+  students,
+  payments,
   onDataUpdate
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
@@ -51,6 +56,8 @@ export function StudentDataTable<TData, TValue>({
     },
     meta: {
       updateData: () => onDataUpdate(),
+      students,
+      payments
     }
   })
 

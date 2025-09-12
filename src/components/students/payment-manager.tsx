@@ -22,14 +22,14 @@ import { toast } from "@/hooks/use-toast"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { ReminderDialog } from "./reminder-dialog"
-import { addPayment, payments } from "@/lib/data"
+import { addPayment } from "@/lib/data"
 
 const paymentFormSchema = z.object({
   amount: z.coerce.number().positive("Amount must be positive."),
 })
 type PaymentFormValues = z.infer<typeof paymentFormSchema>
 
-export function PaymentManager({ student, onPaymentUpdate }: { student: Student, onPaymentUpdate: () => void }) {
+export function PaymentManager({ student, onPaymentUpdate, payments }: { student: Student, onPaymentUpdate: () => void, payments: Payment[] }) {
   const [year, setYear] = React.useState(new Date().getFullYear())
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -119,7 +119,7 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
                     Use AI to create a personalized payment reminder.
                 </p>
                 <Separator className="my-2" />
-                <ReminderDialog student={student} />
+                <ReminderDialog student={student} payments={payments} />
             </div>
         </div>
     </div>
