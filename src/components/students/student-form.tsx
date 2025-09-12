@@ -50,6 +50,11 @@ export function StudentForm({ student, setDialogOpen }: StudentFormProps) {
     ...student,
     registrationDate: new Date(student.registrationDate),
   } : {
+    name: "",
+    contact: "",
+    subjects: "",
+    monthlyFee: 0,
+    registrationDate: new Date(),
     openingBalance: 0,
   };
   
