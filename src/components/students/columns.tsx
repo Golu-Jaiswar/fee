@@ -3,12 +3,12 @@
 import type { ColumnDef } from "@tanstack/react-table"
 import type { Student } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
-import { getPaymentStatus, getOverallPaymentStatus } from "@/lib/utils"
+import { getPaymentStatus } from "@/lib/utils"
 import { StudentActions } from "./student-actions"
 import { ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-export const columns: ColumnDef<Student>[] = [
+export const columns: ColumnDef<Student & { totalPaid: number, totalDue: number, status: string }>[] = [
   {
     accessorKey: "name",
     header: ({ column }) => {
@@ -28,45 +28,34 @@ export const columns: ColumnDef<Student>[] = [
     accessorKey: "contact",
     header: "Contact",
   },
-    {
-    id: "totalPaid",
+  {
+    accessorKey: "totalPaid",
     header: "Total Paid",
-    cell: ({ row, table }) => {
-      // @ts-ignore
-      const { payments } = table.options.meta;
-      const { totalPaid } = getOverallPaymentStatus(row.original, payments);
-      return new Intl.NumberFormat("en-IN", {
+    cell: ({ row }) => {
+      const formatted = new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
-      }).format(totalPaid);
+      }).format(row.getValue("totalPaid"));
+      return <div className="text-right font-medium">{formatted}</div>
     },
   },
   {
-    id: "totalDue",
+    accessorKey: "totalDue",
     header: "Total Due",
-    cell: ({ row, table }) => {
-      // @ts-ignore
-      const { payments } = table.options.meta;
-      const { totalDue } = getOverallPaymentStatus(row.original, payments);
+    cell: ({ row }) => {
        const formatted = new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
-      }).format(totalDue);
+      }).format(row.getValue("totalDue"));
 
       return <div className="text-right font-medium">{formatted}</div>
     },
   },
   {
-    id: "status",
+    accessorKey: "status",
     header: "This Month's Status",
-    cell: ({ row, table }) => {
-      const student = row.original;
-      const currentMonth = new Date().getMonth() + 1;
-      const currentYear = new Date().getFullYear();
-      // @ts-ignore
-      const { payments } = table.options.meta;
-      const { status } = getPaymentStatus(student.id, student.monthlyFee, currentMonth, currentYear, payments);
-
+    cell: ({ row }) => {
+      const status: string = row.getValue("status");
       let badgeVariant: "default" | "secondary" | "destructive" = "secondary";
       if (status === "Paid" || status === "Overpaid") badgeVariant = "default";
       if (status === "Unpaid" || status === "Partial") badgeVariant = "destructive";

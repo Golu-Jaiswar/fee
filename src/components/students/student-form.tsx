@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { toast } from "@/hooks/use-toast"
-import { type Student } from "@/lib/types"
+import { type Student, type Payment } from "@/lib/types"
 import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
@@ -45,6 +45,8 @@ interface StudentFormProps {
     student?: Student;
     setDialogOpen: (open: boolean) => void;
     onStudentUpdate: () => void;
+    students: Student[];
+    payments: Payment[];
 }
 
 export function StudentForm({ student, setDialogOpen, onStudentUpdate }: StudentFormProps) {
@@ -68,10 +70,11 @@ export function StudentForm({ student, setDialogOpen, onStudentUpdate }: Student
 
   function onSubmit(data: StudentFormValues) {
     const formattedDate = format(data.registrationDate, "yyyy-MM-dd");
+    let updatedData;
     
     if (student) {
         // Update existing student
-        updateStudent({ ...student, ...data, registrationDate: formattedDate });
+        updatedData = updateStudent({ ...student, ...data, registrationDate: formattedDate });
     } else {
         // Add new student
         const newStudent: Student = {
@@ -79,7 +82,7 @@ export function StudentForm({ student, setDialogOpen, onStudentUpdate }: Student
             ...data,
             registrationDate: formattedDate,
         };
-        addStudent(newStudent);
+        updatedData = addStudent(newStudent);
     }
     
     toast({
@@ -87,7 +90,9 @@ export function StudentForm({ student, setDialogOpen, onStudentUpdate }: Student
       description: `${data.name}'s information has been saved.`,
     });
 
-    onStudentUpdate();
+    // This is a bit of a hack to re-fetch the data from the global scope in data.ts
+    const { getStudents, getPayments } = require("@/lib/data");
+    onStudentUpdate(getStudents(), getPayments());
     setDialogOpen(false);
   }
 

@@ -18,12 +18,13 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { AddStudentDialog } from "../students/add-student-dialog";
+import { Student, Payment } from "@/lib/types";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: Home },
 ];
 
-export function AppShell({ children, onStudentUpdate }: { children: React.ReactNode, onStudentUpdate: () => void }) {
+export function AppShell({ children, onStudentUpdate, students, payments }: { children: React.ReactNode, onStudentUpdate: (students: Student[], payments: Payment[]) => void, students: Student[], payments: Payment[] }) {
   const pathname = usePathname();
 
   const desktopNav = (
@@ -101,7 +102,7 @@ export function AppShell({ children, onStudentUpdate }: { children: React.ReactN
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
           {mobileNav}
           <div className="ml-auto">
-             <AddStudentDialog onStudentUpdate={onStudentUpdate} />
+             <AddStudentDialog onStudentUpdate={onStudentUpdate} students={students} payments={payments} />
           </div>
         </header>
         <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">

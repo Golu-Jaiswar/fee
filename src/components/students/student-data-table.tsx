@@ -27,7 +27,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[]
   students: Student[]
   payments: Payment[]
-  onDataUpdate: () => void;
+  onDataUpdate: (students: Student[], payments: Payment[]) => void;
 }
 
 export function StudentDataTable<TData, TValue>({
@@ -55,7 +55,7 @@ export function StudentDataTable<TData, TValue>({
         }
     },
     meta: {
-      updateData: () => onDataUpdate(),
+      updateData: onDataUpdate,
       students,
       payments
     }
@@ -100,7 +100,7 @@ export function StudentDataTable<TData, TValue>({
               ) : (
                 <TableRow>
                   <TableCell colSpan={columns.length} className="h-24 text-center">
-                    No students in this category.
+                    No students match your criteria.
                   </TableCell>
                 </TableRow>
               )}

@@ -11,8 +11,9 @@ import {
 import { StudentForm } from "./student-form"
 import { PlusCircle } from "lucide-react"
 import { useState } from "react"
+import { Student, Payment } from "@/lib/types"
 
-export function AddStudentDialog({ onStudentUpdate }: { onStudentUpdate: () => void }) {
+export function AddStudentDialog({ onStudentUpdate, students, payments }: { onStudentUpdate: (students: Student[], payments: Payment[]) => void, students: Student[], payments: Payment[] }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -30,7 +31,7 @@ export function AddStudentDialog({ onStudentUpdate }: { onStudentUpdate: () => v
             Fill in the details below to add a new student to your roster.
           </DialogDescription>
         </DialogHeader>
-        <StudentForm setDialogOpen={setIsOpen} onStudentUpdate={onStudentUpdate} />
+        <StudentForm setDialogOpen={setIsOpen} onStudentUpdate={onStudentUpdate} students={students} payments={payments}/>
       </DialogContent>
     </Dialog>
   )

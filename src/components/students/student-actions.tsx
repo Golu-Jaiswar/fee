@@ -40,7 +40,7 @@ interface StudentActionsProps {
   student: Student;
   students: Student[];
   payments: Payment[];
-  onUpdate: () => void;
+  onUpdate: (students: Student[], payments: Payment[]) => void;
 }
 
 export function StudentActions({ student, students, payments, onUpdate }: StudentActionsProps) {
@@ -48,10 +48,17 @@ export function StudentActions({ student, students, payments, onUpdate }: Studen
   const [isEditOpen, setIsEditOpen] = React.useState(false);
 
   const handleDelete = () => {
-    deleteStudent(student.id);
+    const {students: updatedStudents, payments: updatedPayments} = deleteStudent(student.id, payments);
     toast({ title: "Student Deleted", description: `${student.name} has been deleted.`});
-    onUpdate();
+    onUpdate(updatedStudents, updatedPayments);
   }
+  
+  const handleDataUpdate = () => {
+    // This is a bit of a hack to re-fetch the data from the global scope in data.ts
+    const { getStudents, getPayments } = require("@/lib/data");
+    onUpdate(getStudents(), getPayments());
+  }
+
 
   return (
     <>
@@ -111,7 +118,7 @@ export function StudentActions({ student, students, payments, onUpdate }: Studen
                     Record new payments, view history, and send reminders.
                 </DialogDescription>
             </DialogHeader>
-            <PaymentManager student={student} onPaymentUpdate={onUpdate} payments={payments} />
+            <PaymentManager student={student} onPaymentUpdate={handleDataUpdate} payments={payments} />
         </DialogContent>
       </Dialog>
       
@@ -123,7 +130,7 @@ export function StudentActions({ student, students, payments, onUpdate }: Studen
                     Update the details for {student.name}.
                 </DialogDescription>
             </DialogHeader>
-            <StudentForm student={student} setDialogOpen={setIsEditOpen} onStudentUpdate={onUpdate} />
+            <StudentForm student={student} setDialogOpen={setIsEditOpen} onStudentUpdate={handleDataUpdate} students={students} payments={payments} />
         </DialogContent>
       </Dialog>
     </>
