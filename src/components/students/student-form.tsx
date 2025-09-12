@@ -3,11 +3,15 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+import { format } from "date-fns"
+import { CalendarIcon } from "lucide-react"
 
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -16,12 +20,22 @@ import {
 import { Input } from "@/components/ui/input"
 import { toast } from "@/hooks/use-toast"
 import { type Student } from "@/lib/types"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 
 const studentFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
-  contact: z.string().min(5, "Contact information is required."),
+  contact: z.string().min(10, "Please enter a valid contact number."),
   subjects: z.string().min(2, "Subjects are required."),
   monthlyFee: z.coerce.number().min(0, "Monthly fee must be a positive number."),
+  registrationDate: z.date({
+    required_error: "Admission date is required.",
+  }),
+  openingBalance: z.coerce.number().default(0).describe("Positive for amount due, negative for advance paid."),
 })
 
 type StudentFormValues = z.infer<typeof studentFormSchema>
@@ -33,11 +47,11 @@ interface StudentFormProps {
 
 export function StudentForm({ student, setDialogOpen }: StudentFormProps) {
   const defaultValues: Partial<StudentFormValues> = student ? {
-    name: student.name,
-    contact: student.contact,
-    subjects: student.subjects,
-    monthlyFee: student.monthlyFee,
-  } : {};
+    ...student,
+    registrationDate: new Date(student.registrationDate),
+  } : {
+    openingBalance: 0,
+  };
   
   const form = useForm<StudentFormValues>({
     resolver: zodResolver(studentFormSchema),
@@ -46,11 +60,15 @@ export function StudentForm({ student, setDialogOpen }: StudentFormProps) {
   })
 
   function onSubmit(data: StudentFormValues) {
-    // In a real app, this would be a server action call
+    // In a real app, this would be a server action call to save the data
     toast({
       title: `${student ? "Student Updated" : "Student Added"}`,
-      description: "The student's information has been saved successfully.",
+      description: `${data.name}'s information has been saved.`,
     });
+    console.log({
+        ...data,
+        registrationDate: format(data.registrationDate, "yyyy-MM-dd"),
+    })
     setDialogOpen(false);
   }
 
@@ -75,9 +93,9 @@ export function StudentForm({ student, setDialogOpen }: StudentFormProps) {
           name="contact"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Contact (Email/Phone)</FormLabel>
+              <FormLabel>Contact Phone</FormLabel>
               <FormControl>
-                <Input placeholder="aarav.sharma@example.com" {...field} />
+                <Input placeholder="9876543210" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -105,6 +123,63 @@ export function StudentForm({ student, setDialogOpen }: StudentFormProps) {
               <FormControl>
                 <Input type="number" placeholder="2000" {...field} />
               </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="registrationDate"
+          render={({ field }) => (
+            <FormItem className="flex flex-col">
+              <FormLabel>Admission Date</FormLabel>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full pl-3 text-left font-normal",
+                        !field.value && "text-muted-foreground"
+                      )}
+                    >
+                      {field.value ? (
+                        format(field.value, "PPP")
+                      ) : (
+                        <span>Pick a date</span>
+                      )}
+                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                    </Button>
+                  </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    disabled={(date) =>
+                      date > new Date() || date < new Date("1900-01-01")
+                    }
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="openingBalance"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Opening Balance (INR)</FormLabel>
+              <FormControl>
+                <Input type="number" {...field} />
+              </FormControl>
+              <FormDescription>
+                Enter previous due (+) or advance paid (-).
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

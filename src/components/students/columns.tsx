@@ -3,7 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table"
 import type { Student } from "@/lib/types"
 import { Badge } from "@/components/ui/badge"
-import { getPaymentStatus } from "@/lib/utils"
+import { getPaymentStatus, getOverallPaymentStatus } from "@/lib/utils"
 import { StudentActions } from "./student-actions"
 import { ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -28,32 +28,27 @@ export const columns: ColumnDef<Student>[] = [
     accessorKey: "contact",
     header: "Contact",
   },
-  {
-    accessorKey: "subjects",
-    header: "Subjects",
-  },
-  {
-    accessorKey: "monthlyFee",
-    header: ({ column }) => {
-        return (
-          <div className="text-right">
-            <Button
-              variant="ghost"
-              onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            >
-              Monthly Fee
-              <ArrowUpDown className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
-        )
-    },
+    {
+    id: "totalPaid",
+    header: "Total Paid",
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("monthlyFee"))
-      const formatted = new Intl.NumberFormat("en-IN", {
+      const { totalPaid } = getOverallPaymentStatus(row.original);
+      return new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR",
-      }).format(amount)
- 
+      }).format(totalPaid);
+    },
+  },
+  {
+    id: "totalDue",
+    header: "Total Due",
+    cell: ({ row }) => {
+      const { totalDue } = getOverallPaymentStatus(row.original);
+       const formatted = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+      }).format(totalDue);
+
       return <div className="text-right font-medium">{formatted}</div>
     },
   },
@@ -68,7 +63,7 @@ export const columns: ColumnDef<Student>[] = [
 
       let badgeVariant: "default" | "secondary" | "destructive" = "secondary";
       if (status === "Paid" || status === "Overpaid") badgeVariant = "default";
-      if (status === "Unpaid") badgeVariant = "destructive";
+      if (status === "Unpaid" || status === "Partial") badgeVariant = "destructive";
 
       return <Badge variant={badgeVariant}>{status}</Badge>;
     }

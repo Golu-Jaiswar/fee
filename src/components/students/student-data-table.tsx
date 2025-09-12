@@ -20,15 +20,6 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { AddStudentDialog } from "./add-student-dialog"
-
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -51,18 +42,15 @@ export function StudentDataTable<TData, TValue>({
     state: {
       sorting,
     },
+    initialState: {
+        pagination: {
+            pageSize: 5,
+        }
+    }
   })
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle>Students</CardTitle>
-          <CardDescription>Manage your students and their payments.</CardDescription>
-        </div>
-        <AddStudentDialog />
-      </CardHeader>
-      <CardContent>
+    <div>
         <div className="rounded-md border">
           <Table>
             <TableHeader>
@@ -100,7 +88,7 @@ export function StudentDataTable<TData, TValue>({
               ) : (
                 <TableRow>
                   <TableCell colSpan={columns.length} className="h-24 text-center">
-                    No results.
+                    No students in this category.
                   </TableCell>
                 </TableRow>
               )}
@@ -125,7 +113,6 @@ export function StudentDataTable<TData, TValue>({
             Next
           </Button>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   )
 }

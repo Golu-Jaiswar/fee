@@ -5,6 +5,7 @@ export interface Student {
   subjects: string;
   monthlyFee: number;
   registrationDate: string; // YYYY-MM-DD
+  openingBalance: number; // Positive for due, negative for advance
 }
 
 export interface Payment {
