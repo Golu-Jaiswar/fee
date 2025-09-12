@@ -69,7 +69,7 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
                     {/* Year navigation can be added here */}
                 </div>
                 {months.map(month => {
-                    const { totalPaid, outstanding, status } = getPaymentStatus(student.id, student.monthlyFee, month, year, payments);
+                    const { totalPaid, outstanding, status } = getPaymentStatus(student, month, year, payments);
                     let badgeVariant: "default" | "secondary" | "destructive" = "secondary";
                     if (status === "Paid" || status === "Overpaid") badgeVariant = "default";
                     if (status === "Unpaid" && new Date(year, month-1) < new Date()) badgeVariant = "destructive";
