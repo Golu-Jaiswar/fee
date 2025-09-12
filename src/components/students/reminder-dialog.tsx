@@ -24,7 +24,7 @@ export function ReminderDialog({ student, payments }: { student: Student, paymen
 
     const currentMonth = new Date().getMonth() + 1;
     const currentYear = new Date().getFullYear();
-    const { outstanding, totalPaid } = getPaymentStatus(student.id, student.monthlyFee, currentMonth, currentYear, payments);
+    const { outstanding, totalPaid } = getPaymentStatus(student, currentMonth, currentYear, payments);
     
     const hasOutstanding = outstanding > 0;
 
