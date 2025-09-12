@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "avatar-1",
+      "description": "Student avatar 1",
+      "imageUrl": "https://picsum.photos/seed/101/40/40",
+      "imageHint": "student portrait"
+    },
+    {
+      "id": "avatar-2",
+      "description": "Student avatar 2",
+      "imageUrl": "https://picsum.photos/seed/102/40/40",
+      "imageHint": "person smiling"
+    },
+    {
+      "id": "avatar-3",
+      "description": "Student avatar 3",
+      "imageUrl": "https://picsum.photos/seed/103/40/40",
+      "imageHint": "student face"
+    },
+    {
+      "id": "avatar-4",
+      "description": "Student avatar 4",
+      "imageUrl": "https://picsum.photos/seed/104/40/40",
+      "imageHint": "professional headshot"
+    },
+    {
+      "id": "avatar-5",
+      "description": "Student avatar 5",
+      "imageUrl": "https://picsum.photos/seed/105/40/40",
+      "imageHint": "young person"
+    }
+  ]
 }
