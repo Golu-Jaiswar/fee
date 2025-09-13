@@ -33,15 +33,17 @@ export default function DashboardPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
 
   const onDataUpdate = () => {
-    setStudents(getStudents());
-    setPayments(getPayments());
+    // Re-fetch data from the source to ensure state is fresh
+    setStudents([...getStudents()]);
+    setPayments([...getPayments()]);
   };
   
   const getYearOptions = () => {
-    if (students.length === 0) {
+    const allStudents = getStudents();
+    if (allStudents.length === 0) {
       return [new Date().getFullYear()];
     }
-    const firstYear = students.reduce((year, s) => {
+    const firstYear = allStudents.reduce((year, s) => {
         const regYear = new Date(s.registrationDate).getFullYear();
         return regYear < year ? regYear : year;
     }, new Date().getFullYear());

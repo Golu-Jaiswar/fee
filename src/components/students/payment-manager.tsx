@@ -167,11 +167,16 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
                                 render={({ field }) => (
                                     <FormItem className="w-1/2">
                                         <FormLabel>Month</FormLabel>
-                                        <FormControl>
-                                            <select {...field} className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
-                                                {monthOptions.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                                            </select>
-                                        </FormControl>
+                                        <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value.toString()}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select month" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {monthOptions.map(m => <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -182,11 +187,16 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
                                 render={({ field }) => (
                                     <FormItem className="w-1/2">
                                         <FormLabel>Year</FormLabel>
-                                        <FormControl>
-                                            <select {...field} className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
-                                                {yearOptions.map(y => <option key={y} value={y}>{y}</option>)}
-                                            </select>
-                                        </FormControl>
+                                        <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value.toString()}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select year" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {yearOptions.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
+                                            </SelectContent>
+                                        </Select>
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -207,3 +217,4 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
         </div>
     </div>
   )
+}
