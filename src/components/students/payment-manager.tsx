@@ -86,7 +86,6 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
   const yearOptions = getYearOptions();
   const paymentYearOptions = getYearOptions();
 
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <ScrollArea className="h-96 pr-4">
