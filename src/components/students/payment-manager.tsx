@@ -164,7 +164,7 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select month" />
-                                                </Trigger>
+                                                </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
                                                 {monthOptions.map(m => <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>)}
