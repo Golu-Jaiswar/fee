@@ -22,9 +22,8 @@ import { toast } from "@/hooks/use-toast"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { ReminderDialog } from "./reminder-dialog"
-import { addPayment } from "@/lib/data"
+import { addPayment, getPayments } from "@/lib/data"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Trigger } from "@radix-ui/react-tooltip"
 
 const paymentFormSchema = z.object({
   amount: z.coerce.number().positive("Amount must be positive."),
@@ -33,8 +32,9 @@ const paymentFormSchema = z.object({
 })
 type PaymentFormValues = z.infer<typeof paymentFormSchema>
 
-export function PaymentManager({ student, onPaymentUpdate, payments }: { student: Student, onPaymentUpdate: () => void, payments: Payment[] }) {
+export function PaymentManager({ student, onPaymentUpdate }: { student: Student, onPaymentUpdate: () => void }) {
   const [displayYear, setDisplayYear] = React.useState(new Date().getFullYear())
+  const [payments, setPayments] = React.useState<Payment[]>(getPayments());
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
   const form = useForm<PaymentFormValues>({
@@ -46,12 +46,17 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
     },
   })
 
+  const handlePaymentUpdate = () => {
+    setPayments(getPayments());
+    onPaymentUpdate();
+  }
+
   function onSubmit(data: PaymentFormValues) {
     const newPayment: Payment = {
         id: Date.now().toString(),
         studentId: student.id,
         amount: data.amount,
-        date: new Date(data.year, data.month - 1, 1).toISOString().split('T')[0], // Storing date for consistency
+        date: new Date(data.year, data.month - 1, 1).toISOString().split('T')[0],
         month: data.month,
         year: data.year,
     };
@@ -66,7 +71,7 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
         month: new Date().getMonth() + 1,
         year: new Date().getFullYear(),
     });
-    onPaymentUpdate();
+    handlePaymentUpdate();
   }
   
   const monthOptions = Array.from({ length: 12 }, (_, i) => ({
@@ -185,7 +190,7 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Select year" />
-                                            </SelectTrigger>
+                                            </Trigger>
                                         </FormControl>
                                         <SelectContent>
                                             {yearOptions.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
@@ -203,7 +208,7 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
              <div>
                 <h4 className="font-medium text-lg">Generate Reminder</h4>
                 <p className="text-sm text-muted-foreground">
-                    Use AI to create a personalized payment reminder for the current month's dues.
+                    Use AI to create a personalized payment reminder for any outstanding dues.
                 </p>
                 <Separator className="my-2" />
                 <ReminderDialog student={student} payments={payments} />

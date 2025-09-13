@@ -5,18 +5,16 @@ import { format } from "date-fns"
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import type { Student, Payment } from "@/lib/types"
+import type { Student } from "@/lib/types"
 import { StudentActions } from "./student-actions"
 import { Phone, Calendar, IndianRupee } from "lucide-react"
 
 interface StudentCardProps {
     student: Student & { totalPaid: number, totalDue: number, status: string };
-    onUpdate: (students: Student[], payments: Payment[]) => void;
-    students: Student[];
-    payments: Payment[];
+    onUpdate: () => void;
 }
 
-export function StudentCard({ student, onUpdate, students, payments }: StudentCardProps) {
+export function StudentCard({ student, onUpdate }: StudentCardProps) {
     let statusBadge: "default" | "secondary" | "destructive" = "secondary";
     if (student.status === "Paid" || student.status === "Overpaid") statusBadge = "default";
     if (student.status === "Unpaid" || student.status === "Partial") statusBadge = "destructive";
@@ -26,7 +24,7 @@ export function StudentCard({ student, onUpdate, students, payments }: StudentCa
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <CardTitle className="text-xl">{student.name}</CardTitle>
-                    <StudentActions student={student} onUpdate={onUpdate} students={students} payments={payments} />
+                    <StudentActions student={student} onUpdate={onUpdate} />
                 </div>
                 <CardDescription>Status for this month: <Badge variant={statusBadge}>{student.status}</Badge></CardDescription>
             </CardHeader>

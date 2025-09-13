@@ -16,19 +16,25 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { getStudents, getPayments } from "@/lib/data";
 
 
 export default function DashboardPage() {
   const [students, setStudents] = React.useState<Student[]>([]);
   const [payments, setPayments] = React.useState<Payment[]>([]);
 
+  React.useEffect(() => {
+    setStudents(getStudents());
+    setPayments(getPayments());
+  }, []);
+
   const [selectedYear, setSelectedYear] = React.useState<number>(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = React.useState<number>(new Date().getMonth() + 1);
   const [searchTerm, setSearchTerm] = React.useState("");
 
-  const onDataUpdate = (newStudents: Student[], newPayments: Payment[]) => {
-    setStudents(newStudents);
-    setPayments(newPayments);
+  const onDataUpdate = () => {
+    setStudents(getStudents());
+    setPayments(getPayments());
   };
   
   const getYearOptions = () => {
@@ -63,7 +69,7 @@ export default function DashboardPage() {
   }));
 
   return (
-    <AppShell onStudentUpdate={(newStudents, newPayments) => onDataUpdate(newStudents, newPayments)} students={students} payments={payments}>
+    <AppShell onStudentUpdate={onDataUpdate}>
       {/* Filters */}
       <Card>
         <CardHeader>
@@ -116,9 +122,7 @@ export default function DashboardPage() {
                   <div className="p-1">
                     <StudentCard 
                       student={student} 
-                      onUpdate={onDataUpdate} 
-                      students={students} 
-                      payments={payments} 
+                      onUpdate={onDataUpdate}
                     />
                   </div>
                 </CarouselItem>

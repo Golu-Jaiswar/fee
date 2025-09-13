@@ -22,8 +22,6 @@ export function ReminderDialog({ student, payments }: { student: Student, paymen
     const [isLoading, setIsLoading] = React.useState(false);
     const [reminder, setReminder] = React.useState("");
 
-    const currentMonth = new Date().getMonth() + 1;
-    const currentYear = new Date().getFullYear();
     const { totalDue, totalPaid } = getOverallPaymentStatus(student, payments);
     
     const hasOutstanding = totalDue > 0;
@@ -37,7 +35,7 @@ export function ReminderDialog({ student, payments }: { student: Student, paymen
                 studentName: student.name,
                 outstandingBalance: totalDue,
                 paymentHistory: paymentHistory,
-                dueDate: new Date(currentYear, currentMonth, 0).toISOString().split('T')[0],
+                dueDate: "the end of this month",
             });
             setReminder(result.reminderMessage);
         } catch (error) {

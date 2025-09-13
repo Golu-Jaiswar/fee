@@ -30,7 +30,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
-import type { Student, Payment } from "@/lib/types"
+import type { Student } from "@/lib/types"
 import { StudentForm } from "./student-form"
 import { PaymentManager } from "./payment-manager"
 import { toast } from "@/hooks/use-toast"
@@ -38,27 +38,18 @@ import { deleteStudent } from "@/lib/data"
 
 interface StudentActionsProps {
   student: Student;
-  students: Student[];
-  payments: Payment[];
-  onUpdate: (students: Student[], payments: Payment[]) => void;
+  onUpdate: () => void;
 }
 
-export function StudentActions({ student, students, payments, onUpdate }: StudentActionsProps) {
+export function StudentActions({ student, onUpdate }: StudentActionsProps) {
   const [isPaymentsOpen, setIsPaymentsOpen] = React.useState(false);
   const [isEditOpen, setIsEditOpen] = React.useState(false);
 
   const handleDelete = () => {
-    const {students: updatedStudents, payments: updatedPayments} = deleteStudent(student.id, payments);
+    deleteStudent(student.id);
     toast({ title: "Student Deleted", description: `${student.name} has been deleted.`});
-    onUpdate(updatedStudents, updatedPayments);
+    onUpdate();
   }
-  
-  const handleDataUpdate = () => {
-    // This is a bit of a hack to re-fetch the data from the global scope in data.ts
-    const { getStudents, getPayments } = require("@/lib/data");
-    onUpdate(getStudents(), getPayments());
-  }
-
 
   return (
     <>
@@ -118,7 +109,7 @@ export function StudentActions({ student, students, payments, onUpdate }: Studen
                     Record new payments, view history, and send reminders.
                 </DialogDescription>
             </DialogHeader>
-            <PaymentManager student={student} onPaymentUpdate={handleDataUpdate} payments={payments} />
+            <PaymentManager student={student} onPaymentUpdate={onUpdate} />
         </DialogContent>
       </Dialog>
       
@@ -130,7 +121,7 @@ export function StudentActions({ student, students, payments, onUpdate }: Studen
                     Update the details for {student.name}.
                 </DialogDescription>
             </DialogHeader>
-            <StudentForm student={student} setDialogOpen={setIsEditOpen} onStudentUpdate={handleDataUpdate} students={students} payments={payments} />
+            <StudentForm student={student} setDialogOpen={setIsEditOpen} onStudentUpdate={onUpdate} />
         </DialogContent>
       </Dialog>
     </>

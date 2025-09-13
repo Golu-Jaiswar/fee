@@ -6,8 +6,8 @@ let students: Student[] = [];
 let payments: Payment[] = [];
 
 // Functions to read the data
-export const getStudents = () => [...students];
-export const getPayments = () => [...payments];
+export const getStudents = () => students;
+export const getPayments = () => payments;
 
 // Functions to update the in-memory data
 export const addStudent = (student: Student) => {
@@ -27,7 +27,6 @@ export const addStudent = (student: Student) => {
       payments = payments.filter(p => p.id !== `ob-${student.id}`);
       payments.push(balancePayment);
   }
-  return { students, payments };
 };
 
 export const updateStudent = (student: Student) => {
@@ -51,17 +50,13 @@ export const updateStudent = (student: Student) => {
       // If opening balance is set to 0, remove the record
       payments = payments.filter(p => p.id !== `ob-${student.id}`);
     }
-
-    return { students, payments };
 }
 
-export const deleteStudent = (studentId: string, currentPayments: Payment[]) => {
+export const deleteStudent = (studentId: string) => {
     students = students.filter(s => s.id !== studentId);
-    payments = currentPayments.filter(p => p.studentId !== studentId);
-    return { students, payments };
+    payments = payments.filter(p => p.studentId !== studentId);
 };
 
 export const addPayment = (payment: Payment) => {
     payments.push(payment);
-    return { students, payments };
 }
