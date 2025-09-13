@@ -1,3 +1,4 @@
+
 "use client"
 import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -160,43 +161,33 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
                             )}
                         />
                         <div className="flex gap-2">
-                             <FormField
+                            <FormField
                                 control={form.control}
                                 name="month"
                                 render={({ field }) => (
                                     <FormItem className="w-1/2">
-                                    <FormLabel>Month</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value.toString()}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Select month" />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {monthOptions.map(m => <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>)}
-                                            </SelectContent>
-                                        </Select>
-                                    <FormMessage />
+                                        <FormLabel>Month</FormLabel>
+                                        <FormControl>
+                                            <select {...field} className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                                                {monthOptions.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+                                            </select>
+                                        </FormControl>
+                                        <FormMessage />
                                     </FormItem>
                                 )}
                             />
-                             <FormField
+                            <FormField
                                 control={form.control}
                                 name="year"
                                 render={({ field }) => (
                                     <FormItem className="w-1/2">
-                                    <FormLabel>Year</FormLabel>
-                                     <Select onValueChange={field.onChange} defaultValue={field.value.toString()}>
+                                        <FormLabel>Year</FormLabel>
                                         <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select year" />
-                                            </Trigger>
+                                            <select {...field} className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+                                                {yearOptions.map(y => <option key={y} value={y}>{y}</option>)}
+                                            </select>
                                         </FormControl>
-                                        <SelectContent>
-                                            {yearOptions.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
+                                        <FormMessage />
                                     </FormItem>
                                 )}
                             />
@@ -216,4 +207,3 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
         </div>
     </div>
   )
-}
