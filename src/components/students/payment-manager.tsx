@@ -24,6 +24,7 @@ import { Separator } from "@/components/ui/separator"
 import { ReminderDialog } from "./reminder-dialog"
 import { addPayment } from "@/lib/data"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Trigger } from "@radix-ui/react-tooltip"
 
 const paymentFormSchema = z.object({
   amount: z.coerce.number().positive("Amount must be positive."),
@@ -184,7 +185,7 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Select year" />
-                                            </Trigger>
+                                            </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
                                             {yearOptions.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
