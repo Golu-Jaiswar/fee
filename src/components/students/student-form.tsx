@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
 import { format } from "date-fns"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon, Loader2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -27,6 +27,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { addStudent, updateStudent } from "@/lib/data"
+import { useState } from "react"
 
 const studentFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -48,6 +49,8 @@ interface StudentFormProps {
 }
 
 export function StudentForm({ student, setDialogOpen, onStudentUpdate }: StudentFormProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const defaultValues: Partial<StudentFormValues> = student ? {
     ...student,
     registrationDate: new Date(student.registrationDate),
@@ -66,29 +69,39 @@ export function StudentForm({ student, setDialogOpen, onStudentUpdate }: Student
     mode: "onChange",
   })
 
-  function onSubmit(data: StudentFormValues) {
+  async function onSubmit(data: StudentFormValues) {
+    setIsSubmitting(true);
     const formattedDate = format(data.registrationDate, "yyyy-MM-dd");
     
-    if (student) {
-        // Update existing student
-        updateStudent({ ...student, ...data, registrationDate: formattedDate });
-    } else {
-        // Add new student
-        const newStudent: Student = {
-            id: Date.now().toString(),
-            ...data,
-            registrationDate: formattedDate,
-        };
-        addStudent(newStudent);
-    }
-    
-    toast({
-      title: `${student ? "Student Updated" : "Student Added"}`,
-      description: `${data.name}'s information has been saved.`,
-    });
+    try {
+      if (student) {
+          // Update existing student
+          await updateStudent({ ...student, ...data, registrationDate: formattedDate });
+      } else {
+          // Add new student
+          const newStudent = {
+              ...data,
+              registrationDate: formattedDate,
+          };
+          await addStudent(newStudent);
+      }
+      
+      toast({
+        title: `${student ? "Student Updated" : "Student Added"}`,
+        description: `${data.name}'s information has been saved.`,
+      });
 
-    onStudentUpdate();
-    setDialogOpen(false);
+      onStudentUpdate();
+      setDialogOpen(false);
+    } catch (error) {
+       toast({
+        title: "An error occurred.",
+        description: "Unable to save student information. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -203,7 +216,10 @@ export function StudentForm({ student, setDialogOpen, onStudentUpdate }: Student
             </FormItem>
           )}
         />
-        <Button type="submit">{student ? "Update Student" : "Add Student"}</Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {student ? "Update Student" : "Add Student"}
+        </Button>
       </form>
     </Form>
   )

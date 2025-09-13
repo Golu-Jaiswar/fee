@@ -45,10 +45,14 @@ export function StudentActions({ student, onUpdate }: StudentActionsProps) {
   const [isPaymentsOpen, setIsPaymentsOpen] = React.useState(false);
   const [isEditOpen, setIsEditOpen] = React.useState(false);
 
-  const handleDelete = () => {
-    deleteStudent(student.id);
-    toast({ title: "Student Deleted", description: `${student.name} has been deleted.`});
-    onUpdate();
+  const handleDelete = async () => {
+    try {
+        await deleteStudent(student.id);
+        toast({ title: "Student Deleted", description: `${student.name} has been deleted.`});
+        onUpdate();
+    } catch (error) {
+        toast({ title: "Error", description: "Could not delete student.", variant: "destructive" });
+    }
   }
 
   return (

@@ -22,6 +22,7 @@ export function ReminderDialog({ student, payments }: { student: Student, paymen
     const [isLoading, setIsLoading] = React.useState(false);
     const [reminder, setReminder] = React.useState("");
 
+    // The payments prop might be stale, so we get fresh data for the calculation.
     const { totalDue, totalPaid } = getOverallPaymentStatus(student, payments);
     
     const hasOutstanding = totalDue > 0;

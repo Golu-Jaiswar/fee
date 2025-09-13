@@ -1,4 +1,3 @@
-
 "use client"
 import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -24,7 +23,8 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { ReminderDialog } from "./reminder-dialog"
 import { addPayment, getPayments } from "@/lib/data"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Select as ShadcnSelect, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Loader2 } from "lucide-react"
 
 const paymentFormSchema = z.object({
   amount: z.coerce.number().positive("Amount must be positive."),
@@ -35,8 +35,22 @@ type PaymentFormValues = z.infer<typeof paymentFormSchema>
 
 export function PaymentManager({ student, onPaymentUpdate }: { student: Student, onPaymentUpdate: () => void }) {
   const [displayYear, setDisplayYear] = React.useState(new Date().getFullYear())
-  const [payments, setPayments] = React.useState<Payment[]>(getPayments());
+  const [payments, setPayments] = React.useState<Payment[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
+
+  const fetchPayments = async () => {
+    setLoading(true);
+    const paymentsData = await getPayments();
+    setPayments(paymentsData.filter(p => p.studentId === student.id));
+    setLoading(false);
+  }
+
+  React.useEffect(() => {
+    fetchPayments();
+  }, [student.id]);
 
   const form = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentFormSchema),
@@ -47,32 +61,33 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
     },
   })
 
-  const handlePaymentUpdate = () => {
-    setPayments(getPayments());
-    onPaymentUpdate();
-  }
-
-  function onSubmit(data: PaymentFormValues) {
-    const newPayment: Payment = {
-        id: Date.now().toString(),
+  async function onSubmit(data: PaymentFormValues) {
+    setIsSubmitting(true);
+    const newPayment = {
         studentId: student.id,
         amount: data.amount,
         date: new Date(data.year, data.month - 1, 1).toISOString().split('T')[0],
         month: data.month,
         year: data.year,
     };
-    addPayment(newPayment);
-
-    toast({
-      title: "Payment Recorded",
-      description: `₹${data.amount} for ${student.name} for ${format(new Date(data.year, data.month - 1), "MMMM yyyy")}.`,
-    })
-    form.reset({ 
-        amount: student.monthlyFee,
-        month: new Date().getMonth() + 1,
-        year: new Date().getFullYear(),
-    });
-    handlePaymentUpdate();
+    try {
+        await addPayment(newPayment);
+        toast({
+          title: "Payment Recorded",
+          description: `₹${data.amount} for ${student.name} for ${format(new Date(data.year, data.month - 1), "MMMM yyyy")}.`,
+        })
+        form.reset({ 
+            amount: student.monthlyFee,
+            month: new Date().getMonth() + 1,
+            year: new Date().getFullYear(),
+        });
+        fetchPayments();
+        onPaymentUpdate();
+    } catch(error) {
+        toast({ title: "Error", description: "Could not record payment.", variant: "destructive" });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
   
   const monthOptions = Array.from({ length: 12 }, (_, i) => ({
@@ -98,7 +113,7 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
             <div className="space-y-4">
                 <div className="flex justify-between items-center mb-4">
                     <h4 className="font-medium text-lg">Payments for</h4>
-                     <Select value={displayYear.toString()} onValueChange={(value) => setDisplayYear(Number(value))}>
+                     <ShadcnSelect value={displayYear.toString()} onValueChange={(value) => setDisplayYear(Number(value))}>
                         <SelectTrigger className="w-[120px]">
                             <SelectValue placeholder="Select Year" />
                         </SelectTrigger>
@@ -107,9 +122,9 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
                                 <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
                             ))}
                         </SelectContent>
-                    </Select>
+                    </ShadcnSelect>
                 </div>
-                {months.map(month => {
+                {loading ? <p>Loading payment history...</p> : months.map(month => {
                     const { totalPaidForMonth, dueForMonth, status } = getPaymentStatus(student, month, displayYear, payments);
                     let badgeVariant: "default" | "secondary" | "destructive" = "secondary";
                     
@@ -167,7 +182,7 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
                                 render={({ field }) => (
                                     <FormItem className="w-1/2">
                                         <FormLabel>Month</FormLabel>
-                                        <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value.toString()}>
+                                        <ShadcnSelect onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value.toString()}>
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select month" />
@@ -176,7 +191,7 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
                                             <SelectContent>
                                                 {monthOptions.map(m => <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>)}
                                             </SelectContent>
-                                        </Select>
+                                        </ShadcnSelect>
                                         <FormMessage />
                                     </FormItem>
                                 )}
@@ -187,22 +202,25 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
                                 render={({ field }) => (
                                     <FormItem className="w-1/2">
                                         <FormLabel>Year</FormLabel>
-                                        <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value.toString()}>
+                                        <ShadcnSelect onValueChange={(value) => field.onChange(Number(value))} defaultValue={field.value.toString()}>
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select year" />
-                                                </SelectTrigger>
+                                                </Trigger>
                                             </FormControl>
                                             <SelectContent>
                                                 {yearOptions.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
                                             </SelectContent>
-                                        </Select>
+                                        </ShadcnSelect>
                                         <FormMessage />
                                     </FormItem>
                                 )}
                             />
                         </div>
-                         <Button type="submit">Record Payment</Button>
+                         <Button type="submit" disabled={isSubmitting}>
+                           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                           Record Payment
+                         </Button>
                     </form>
                 </Form>
             </div>
@@ -216,5 +234,5 @@ export function PaymentManager({ student, onPaymentUpdate }: { student: Student,
             </div>
         </div>
     </div>
-  )
+  );
 }
