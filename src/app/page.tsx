@@ -2,16 +2,20 @@
 
 import * as React from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { StudentDataTable } from "@/components/students/student-data-table";
-import { columns } from "@/components/students/columns";
-import { getPaymentStatus, getOverallPaymentStatus, getMonthlySummary } from "@/lib/utils";
+import { getPaymentStatus, getOverallPaymentStatus } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Student, Payment } from "@/lib/types";
 import { format } from "date-fns";
-import { IndianRupee, Users, CheckCircle, XCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { StudentCard } from "@/components/students/student-card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 
 export default function DashboardPage() {
@@ -48,8 +52,6 @@ export default function DashboardPage() {
     label: format(new Date(selectedYear, i), "MMMM"),
   }));
   
-  const monthlySummary = getMonthlySummary(students, payments, selectedYear, selectedMonth);
-
   const filteredStudents = students.filter(student =>
     student.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -59,15 +61,6 @@ export default function DashboardPage() {
     ...getPaymentStatus(student, selectedMonth, selectedYear, payments),
     ...getOverallPaymentStatus(student, payments)
   }));
-  
-  const unpaidStudents = studentsWithStatus.filter(s => s.status === 'Unpaid' || s.status === 'Partial');
-  const paidStudents = studentsWithStatus.filter(s => s.status === 'Paid' || s.status === 'Overpaid');
-
-
-  const newAdmissions = students.filter(s => {
-      const regDate = new Date(s.registrationDate);
-      return regDate.getFullYear() === selectedYear && regDate.getMonth() + 1 === selectedMonth;
-  });
 
   return (
     <AppShell onStudentUpdate={(newStudents, newPayments) => onDataUpdate(newStudents, newPayments)} students={students} payments={payments}>
@@ -109,135 +102,40 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
       
-      {/* Monthly Summary */}
-      <Card>
-        <CardHeader>
-            <CardTitle>Monthly Summary for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}</CardTitle>
-            <CardDescription>An overview of your finances for the selected month.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Expected This Month</CardTitle>
-              <IndianRupee className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">₹{monthlySummary.totalExpected.toLocaleString()}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Collected This Month</CardTitle>
-              <IndianRupee className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">₹{monthlySummary.totalPaid.toLocaleString()}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Due This Month</CardTitle>
-              <IndianRupee className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">₹{monthlySummary.totalDue.toLocaleString()}</div>
-            </CardContent>
-          </Card>
-        </CardContent>
-      </Card>
-      
-      <div className="grid md:grid-cols-2 gap-8">
-        {/* Unpaid Students */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <XCircle className="h-6 w-6 text-destructive" />
-              <CardTitle>Unpaid Students ({unpaidStudents.length})</CardTitle>
-            </div>
-            <CardDescription>
-              Students with outstanding fees for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {unpaidStudents.length > 0 ? (
-              <ul className="space-y-3">
-                {unpaidStudents.map(student => (
-                  <li key={student.id} className="flex items-center justify-between p-2 rounded-md border">
-                    <div className="font-medium">{student.name}</div>
-                    <Badge variant="destructive">Due: ₹{(student.dueForMonth - student.totalPaidForMonth).toLocaleString()}</Badge>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">No outstanding fees. Everyone has paid!</p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Paid Students */}
-        <Card>
-          <CardHeader>
-             <div className="flex items-center gap-2">
-              <CheckCircle className="h-6 w-6 text-green-600" />
-              <CardTitle>Paid Students ({paidStudents.length})</CardTitle>
-            </div>
-            <CardDescription>
-              Students who have cleared their fees for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {paidStudents.length > 0 ? (
-              <ul className="space-y-3">
-                {paidStudents.map(student => (
-                  <li key={student.id} className="flex items-center justify-between p-2 rounded-md border">
-                    <div className="font-medium">{student.name}</div>
-                     <Badge variant="default">{student.status}</Badge>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">No students have paid their fees yet.</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-
-      {/* Student Data Table */}
-       <Card>
-        <CardHeader>
-          <CardTitle>Detailed Fee Status</CardTitle>
-          <CardDescription>
-            Complete payment details for all students for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <StudentDataTable columns={columns} data={studentsWithStatus} onDataUpdate={(newStudents, newPayments) => onDataUpdate(newStudents, newPayments)} students={students} payments={payments} />
-        </CardContent>
-       </Card>
-
-        {/* New Admissions */}
-        <Card>
-            <CardHeader>
-                <CardTitle>New Admissions in {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}</CardTitle>
-                <CardDescription>Students who joined in the selected month.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                {newAdmissions.length > 0 ? (
-                    <ul className="space-y-2">
-                        {newAdmissions.map(student => (
-                            <li key={student.id} className="flex items-center justify-between p-2 rounded-md border">
-                                <div className="font-medium">{student.name}</div>
-                                <div className="text-sm text-muted-foreground">Joined on {format(new Date(student.registrationDate), "do MMMM")}</div>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p className="text-sm text-muted-foreground text-center py-4">No new admissions this month.</p>
-                )}
-            </CardContent>
-        </Card>
-
+        {/* Student Cards Carousel */}
+        {studentsWithStatus.length > 0 ? (
+          <Carousel
+            opts={{
+              align: "start",
+            }}
+            className="w-full"
+          >
+            <CarouselContent>
+              {studentsWithStatus.map((student) => (
+                <CarouselItem key={student.id} className="md:basis-1/2 lg:basis-1/3">
+                  <div className="p-1">
+                    <StudentCard 
+                      student={student} 
+                      onUpdate={onDataUpdate} 
+                      students={students} 
+                      payments={payments} 
+                    />
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
+        ) : (
+             <Card>
+                <CardContent className="pt-6">
+                    <p className="text-center text-muted-foreground">
+                        No students found. Add a new student to get started.
+                    </p>
+                </CardContent>
+            </Card>
+        )}
     </AppShell>
   );
 }
