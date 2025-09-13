@@ -12,7 +12,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { type Student, type Payment } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import { getPaymentStatus } from "@/lib/utils";
+import { getOverallPaymentStatus } from "@/lib/utils";
 import { generatePaymentReminder } from "@/ai/flows/personalized-payment-reminders";
 import { Loader2, Copy } from "lucide-react";
 
@@ -24,18 +24,18 @@ export function ReminderDialog({ student, payments }: { student: Student, paymen
 
     const currentMonth = new Date().getMonth() + 1;
     const currentYear = new Date().getFullYear();
-    const { outstanding, totalPaid } = getPaymentStatus(student, currentMonth, currentYear, payments);
+    const { totalDue, totalPaid } = getOverallPaymentStatus(student, payments);
     
-    const hasOutstanding = outstanding > 0;
+    const hasOutstanding = totalDue > 0;
 
     const handleGenerateReminder = async () => {
         setIsLoading(true);
         setReminder("");
         try {
-            const paymentHistory = `The student has paid ₹${totalPaid} for this month so far.`;
+            const paymentHistory = `The student has paid ₹${totalPaid} in total so far.`;
             const result = await generatePaymentReminder({
                 studentName: student.name,
-                outstandingBalance: outstanding,
+                outstandingBalance: totalDue,
                 paymentHistory: paymentHistory,
                 dueDate: new Date(currentYear, currentMonth, 0).toISOString().split('T')[0],
             });
@@ -76,7 +76,7 @@ export function ReminderDialog({ student, payments }: { student: Student, paymen
                 <div className="space-y-4">
                     <div className="text-sm">
                         <p><strong>Student:</strong> {student.name}</p>
-                        <p><strong>Outstanding This Month:</strong> ₹{outstanding.toLocaleString()}</p>
+                        <p><strong>Total Outstanding:</strong> ₹{totalDue.toLocaleString()}</p>
                     </div>
 
                     <Button onClick={handleGenerateReminder} disabled={isLoading || !hasOutstanding} className="w-full">

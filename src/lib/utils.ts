@@ -1,71 +1,92 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { type Student, type Payment } from "./types";
-import { getMonth, getYear, isAfter, startOfMonth, startOfYear } from "date-fns";
+import { getMonth, getYear, isAfter, startOfMonth, startOfYear, differenceInCalendarMonths } from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-// Calculates payment status for a single student for a specific month
+
+// Calculates payment status for a single student for a specific month, considering past balances.
 export function getPaymentStatus(student: Student, month: number, year: number, payments: Payment[]) {
   const { id, monthlyFee, registrationDate } = student;
-  const paymentsForMonth = payments.filter(p => p.studentId === id && p.month === month && p.year === year);
-  const totalPaidForMonth = paymentsForMonth.reduce((acc, p) => acc + p.amount, 0);
-
   const regDate = new Date(registrationDate);
   const monthStartDate = new Date(year, month - 1, 1);
 
-  // If student registered after the selected month, no fee is due
+  // If student registered after the selected month, no fee is due for this month
   if (isAfter(regDate, monthStartDate) && (getYear(regDate) > year || getMonth(regDate) + 1 > month)) {
-    return { totalPaid: totalPaidForMonth, outstanding: 0, status: "N/A" };
+    return { totalPaidForMonth: 0, dueForMonth: 0, status: "N/A" };
   }
+
+  const { totalDue } = getOverallPaymentStatus(student, payments, new Date(year, month - 1, 1));
+  const { totalDue: duePreviousMonth } = getOverallPaymentStatus(student, payments, new Date(year, month - 2, 1));
+
+  const totalPaidForMonth = payments
+    .filter(p => p.studentId === id && p.month === month && p.year === year)
+    .reduce((acc, p) => acc + p.amount, 0);
+
+  // Fee is due if the student was registered in or before this month.
+  const isEnrolled = !isAfter(regDate, monthStartDate);
+  const feeForThisMonth = isEnrolled ? monthlyFee : 0;
   
-  // This is a simplified calculation for the month's status badge.
-  // A more accurate "outstanding" requires summing up all past months.
-  const outstandingForMonth = monthlyFee - totalPaidForMonth;
+  // The amount due for just this month is the fee plus any outstanding balance from previous months.
+  const dueForMonth = feeForThisMonth + (duePreviousMonth > 0 ? duePreviousMonth : 0);
 
   let status: "Paid" | "Partial" | "Unpaid" | "Overpaid" | "N/A" = "Unpaid";
-  if (totalPaidForMonth >= monthlyFee) {
+  if (!isEnrolled) {
+    status = "N/A";
+  } else if (totalPaidForMonth >= dueForMonth) {
     status = "Paid";
   } else if (totalPaidForMonth > 0) {
     status = "Partial";
   }
   
-  if (totalPaidForMonth > monthlyFee) {
+  // Overpaid status if they paid more than what was due for the month (fee + previous dues)
+  if (totalPaidForMonth > dueForMonth) {
     status = "Overpaid";
   }
 
-  return { totalPaid: totalPaidForMonth, outstanding: outstandingForMonth > 0 ? outstandingForMonth : 0, status };
+
+  return { totalPaidForMonth, dueForMonth, status };
 }
 
 
-// Calculates the overall financial status of a student since registration
-export function getOverallPaymentStatus(student: Student, payments: Payment[]) {
+// Calculates the overall financial status of a student up to a given date
+export function getOverallPaymentStatus(student: Student, payments: Payment[], upToDate: Date = new Date()) {
     const { id, registrationDate, monthlyFee, openingBalance } = student;
 
     const regDate = new Date(registrationDate);
-    const today = new Date();
-
-    let months = (today.getFullYear() - regDate.getFullYear()) * 12;
-    months -= regDate.getMonth();
-    months += today.getMonth();
+    const startDate = startOfMonth(regDate);
+    const endDate = startOfMonth(upToDate);
     
-    // Only count full months passed. If registration was on 15th Jan, Jan is not counted until Feb.
-    const totalMonths = months < 0 ? 0 : months;
+    // Only calculate for months student has been enrolled
+    if (isAfter(startDate, endDate)) {
+       return {
+        totalPaid: 0,
+        totalDue: openingBalance > 0 ? openingBalance : 0,
+        totalAdvance: openingBalance < 0 ? -openingBalance : 0,
+      };
+    }
+
+    const totalMonths = differenceInCalendarMonths(endDate, startDate) + 1;
 
     const totalExpected = (totalMonths * monthlyFee) + openingBalance;
 
-    const totalPaid = payments
-        .filter((p: Payment) => p.studentId === id)
-        .reduce((sum: number, p: Payment) => sum + p.amount, 0);
+    const allPaymentsToDate = payments
+        .filter((p: Payment) => {
+            const paymentDate = new Date(p.year, p.month - 1, 1);
+            return p.studentId === id && !isAfter(paymentDate, endDate);
+        });
 
-    const totalDue = totalExpected - totalPaid;
+    const totalPaid = allPaymentsToDate.reduce((sum: number, p: Payment) => sum + p.amount, 0);
+
+    const totalBalance = totalExpected - totalPaid;
 
     return {
         totalPaid,
-        totalDue: totalDue > 0 ? totalDue : 0,
-        totalAdvance: totalDue < 0 ? -totalDue : 0,
+        totalDue: totalBalance > 0 ? totalBalance : 0,
+        totalAdvance: totalBalance < 0 ? -totalBalance : 0,
     };
 }
 
