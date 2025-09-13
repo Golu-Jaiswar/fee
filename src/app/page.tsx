@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { getPaymentStatus, getOverallPaymentStatus } from "@/lib/utils";
+import { getPaymentStatus, getOverallPaymentStatus, getMonthlySummary } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -33,7 +33,6 @@ export default function DashboardPage() {
   const [searchTerm, setSearchTerm] = React.useState("");
 
   const onDataUpdate = () => {
-    // Re-fetch data from the source to ensure state is fresh
     setStudents([...getStudents()]);
     setPayments([...getPayments()]);
   };
@@ -69,9 +68,42 @@ export default function DashboardPage() {
     ...getPaymentStatus(student, selectedMonth, selectedYear, payments),
     ...getOverallPaymentStatus(student, payments)
   }));
+  
+  const monthlySummary = getMonthlySummary(students, payments, selectedYear, selectedMonth);
 
   return (
     <AppShell onStudentUpdate={onDataUpdate}>
+      {/* Monthly Summary */}
+      <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Expected Fees</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold">₹{monthlySummary.totalExpected.toLocaleString()}</div>
+                  <p className="text-xs text-muted-foreground">for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}</p>
+              </CardContent>
+          </Card>
+          <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Paid</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold text-green-600">₹{monthlySummary.totalPaid.toLocaleString()}</div>
+                   <p className="text-xs text-muted-foreground">in {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}</p>
+              </CardContent>
+          </Card>
+          <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Dues</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold text-destructive">₹{monthlySummary.totalDue.toLocaleString()}</div>
+                   <p className="text-xs text-muted-foreground">outstanding for the month</p>
+              </CardContent>
+          </Card>
+      </div>
+
       {/* Filters */}
       <Card>
         <CardHeader>
