@@ -73,16 +73,15 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
     label: format(new Date(form.watch('year'), i), "MMMM"),
   }));
 
-  // Create a list of years from the first student's registration until the current year + 1
-    const getYearOptions = () => {
-        const firstYear = new Date(student.registrationDate).getFullYear();
-        const currentYear = new Date().getFullYear();
-        const years = [];
-        for (let y = currentYear + 1; y >= firstYear; y--) {
-            years.push(y);
-        }
-        return years;
+  const getYearOptions = () => {
+    const firstYear = new Date(student.registrationDate).getFullYear();
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let y = currentYear + 1; y >= firstYear; y--) {
+        years.push(y);
     }
+    return years;
+  }
   const yearOptions = getYearOptions();
   const paymentYearOptions = getYearOptions();
 
@@ -116,9 +115,8 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
                     } else if (status === "Partial") {
                         badgeVariant = "destructive";
                     } else if (status === "N/A"){
-                        return null; // Don't show months before registration
+                        return null;
                     }
-
 
                     return (
                         <div key={month} className="mb-2 p-2 rounded-md border bg-muted/50">
