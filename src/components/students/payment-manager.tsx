@@ -84,25 +84,45 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
         return years;
     }
   const yearOptions = getYearOptions();
+  const paymentYearOptions = getYearOptions();
+
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <ScrollArea className="h-96 pr-4">
             <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                    <h4 className="font-medium text-lg">Payments for {displayYear}</h4>
-                    {/* Year navigation can be added here */}
+                <div className="flex justify-between items-center mb-4">
+                    <h4 className="font-medium text-lg">Payments for</h4>
+                     <Select value={displayYear.toString()} onValueChange={(value) => setDisplayYear(Number(value))}>
+                        <SelectTrigger className="w-[120px]">
+                            <SelectValue placeholder="Select Year" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {paymentYearOptions.map(year => (
+                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
                 {months.map(month => {
                     const { totalPaidForMonth, dueForMonth, status } = getPaymentStatus(student, month, displayYear, payments);
                     let badgeVariant: "default" | "secondary" | "destructive" = "secondary";
-                    if (status === "Paid" || status === "Overpaid") badgeVariant = "default";
-                    if (status === "Unpaid" && new Date(displayYear, month-1) < new Date()) badgeVariant = "destructive";
-                    if (status === "Partial") badgeVariant = "destructive";
+                    
+                    const isFutureMonth = new Date(displayYear, month - 1) > new Date();
+
+                    if (status === "Paid" || status === "Overpaid") {
+                        badgeVariant = "default";
+                    } else if (status === "Unpaid" && !isFutureMonth) {
+                        badgeVariant = "destructive";
+                    } else if (status === "Partial") {
+                        badgeVariant = "destructive";
+                    } else if (status === "N/A"){
+                        return null; // Don't show months before registration
+                    }
 
 
                     return (
-                        <div key={month}>
+                        <div key={month} className="mb-2 p-2 rounded-md border bg-muted/50">
                             <div className="flex items-center justify-between">
                                 <span className="font-medium">{format(new Date(displayYear, month - 1), "MMMM")}</span>
                                 <Badge variant={badgeVariant}>{status}</Badge>
@@ -147,7 +167,7 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
                                             <FormControl>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select month" />
-                                                </SelectTrigger>
+                                                </Trigger>
                                             </FormControl>
                                             <SelectContent>
                                                 {monthOptions.map(m => <SelectItem key={m.value} value={m.value.toString()}>{m.label}</SelectItem>)}
@@ -167,7 +187,7 @@ export function PaymentManager({ student, onPaymentUpdate, payments }: { student
                                         <FormControl>
                                             <SelectTrigger>
                                                 <SelectValue placeholder="Select year" />
-                                            </SelectTrigger>
+                                            </Trigger>
                                         </FormControl>
                                         <SelectContent>
                                             {yearOptions.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
