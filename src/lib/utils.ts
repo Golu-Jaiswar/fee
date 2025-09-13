@@ -8,43 +8,51 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 
-// Calculates payment status for a single student for a specific month, considering past balances.
+// Calculates payment status for a single student for a specific month.
 export function getPaymentStatus(student: Student, month: number, year: number, payments: Payment[]) {
   const { id, monthlyFee, registrationDate } = student;
   const regDate = new Date(registrationDate);
   const monthStartDate = new Date(year, month - 1, 1);
 
   // If student registered after the selected month, no fee is due for this month
-  if (isAfter(regDate, monthStartDate) && (getYear(regDate) > year || getMonth(regDate) + 1 > month)) {
+  if (getYear(regDate) > year || (getYear(regDate) === year && getMonth(regDate) + 1 > month)) {
     return { totalPaidForMonth: 0, dueForMonth: 0, status: "N/A" };
   }
 
-  const { totalDue } = getOverallPaymentStatus(student, payments, new Date(year, month - 1, 1));
-  const { totalDue: duePreviousMonth } = getOverallPaymentStatus(student, payments, new Date(year, month - 2, 1));
-
-  const totalPaidForMonth = payments
+  const { totalDue } = getOverallPaymentStatus(student, payments, new Date(year, month, 0));
+  
+  const paymentsForMonth = payments
     .filter(p => p.studentId === id && p.month === month && p.year === year)
-    .reduce((acc, p) => acc + p.amount, 0);
+    
+  const totalPaidForMonth = paymentsForMonth.reduce((acc, p) => acc + p.amount, 0);
 
   // Fee is due if the student was registered in or before this month.
-  const isEnrolled = !isAfter(regDate, monthStartDate);
-  const feeForThisMonth = isEnrolled ? monthlyFee : 0;
+  const feeForThisMonth = monthlyFee;
   
-  // The amount due for just this month is the fee plus any outstanding balance from previous months.
-  const dueForMonth = feeForThisMonth + (duePreviousMonth > 0 ? duePreviousMonth : 0);
+  // Total due for this month is the fee for this month plus whatever was due up until the *end* of last month.
+  const { totalDue: outstandingFromPrevious } = getOverallPaymentStatus(student, payments, new Date(year, month -1, 0));
+  const dueForMonth = feeForThisMonth + outstandingFromPrevious;
 
   let status: "Paid" | "Partial" | "Unpaid" | "Overpaid" | "N/A" = "Unpaid";
-  if (!isEnrolled) {
-    status = "N/A";
-  } else if (totalPaidForMonth >= dueForMonth) {
+
+  if (totalPaidForMonth >= dueForMonth) {
     status = "Paid";
   } else if (totalPaidForMonth > 0) {
     status = "Partial";
   }
   
-  // Overpaid status if they paid more than what was due for the month (fee + previous dues)
+  // Overpaid status if they paid more than what was due for the month
   if (totalPaidForMonth > dueForMonth) {
     status = "Overpaid";
+  }
+  
+  // If the total due by the end of this month is zero or less (advance), it's Paid.
+  if (totalDue <= 0) {
+    status = "Paid";
+    // Check if there was an overpayment this specific month compared to what was due for it
+    if (totalPaidForMonth > dueForMonth) {
+        status = "Overpaid";
+    }
   }
 
 
@@ -54,24 +62,25 @@ export function getPaymentStatus(student: Student, month: number, year: number, 
 
 // Calculates the overall financial status of a student up to a given date
 export function getOverallPaymentStatus(student: Student, payments: Payment[], upToDate: Date = new Date()) {
-    const { id, registrationDate, monthlyFee, openingBalance } = student;
+    const { id, registrationDate, monthlyFee } = student;
 
     const regDate = new Date(registrationDate);
     const startDate = startOfMonth(regDate);
     const endDate = startOfMonth(upToDate);
     
-    // Only calculate for months student has been enrolled
-    if (isAfter(startDate, endDate)) {
-       return {
-        totalPaid: 0,
-        totalDue: openingBalance > 0 ? openingBalance : 0,
-        totalAdvance: openingBalance < 0 ? -openingBalance : 0,
+    // Total months between registration and the "upToDate", inclusive
+    const totalMonths = differenceInCalendarMonths(endDate, startDate) + 1;
+    
+    // If student hadn't registered yet, their balance is just the opening balance
+    if (totalMonths <= 0) {
+      return { 
+        totalPaid: 0, 
+        totalDue: student.openingBalance > 0 ? student.openingBalance : 0, 
+        totalAdvance: student.openingBalance < 0 ? -student.openingBalance : 0 
       };
     }
 
-    const totalMonths = differenceInCalendarMonths(endDate, startDate) + 1;
-
-    const totalExpected = (totalMonths * monthlyFee) + openingBalance;
+    const totalExpectedFee = totalMonths * monthlyFee;
 
     const allPaymentsToDate = payments
         .filter((p: Payment) => {
@@ -81,7 +90,7 @@ export function getOverallPaymentStatus(student: Student, payments: Payment[], u
 
     const totalPaid = allPaymentsToDate.reduce((sum: number, p: Payment) => sum + p.amount, 0);
 
-    const totalBalance = totalExpected - totalPaid;
+    const totalBalance = (totalExpectedFee + student.openingBalance) - totalPaid;
 
     return {
         totalPaid,
@@ -91,41 +100,10 @@ export function getOverallPaymentStatus(student: Student, payments: Payment[], u
 }
 
 
-// Get a summary for the entire year
-export function getYearlySummary(students: Student[], payments: Payment[], year: number) {
-    let totalExpected = 0;
-    
-    students.forEach(student => {
-        const regDate = new Date(student.registrationDate);
-        const yearStartDate = startOfYear(new Date(year, 0, 1));
-
-        if (getYear(regDate) > year) return; // Student joined in a future year
-
-        let monthsInYear = 12;
-        if(getYear(regDate) === year) {
-            monthsInYear = 12 - getMonth(regDate);
-        }
-        
-        totalExpected += monthsInYear * student.monthlyFee;
-        // Add opening balance if registration was in this year
-        if(getYear(regDate) === year) {
-             totalExpected += student.openingBalance;
-        }
-    });
-
-    const totalPaid = payments
-        .filter(p => p.year === year)
-        .reduce((sum, p) => sum + p.amount, 0);
-
-    const totalDue = totalExpected - totalPaid;
-
-    return { totalExpected, totalPaid, totalDue: totalDue > 0 ? totalDue : 0 };
-}
-
-
 // Get a summary for a specific month
 export function getMonthlySummary(students: Student[], payments: Payment[], year: number, month: number) {
     let totalExpected = 0;
+    let totalDueOutstanding = 0;
 
     students.forEach(student => {
         const regDate = new Date(student.registrationDate);
@@ -137,14 +115,15 @@ export function getMonthlySummary(students: Student[], payments: Payment[], year
         }
 
         totalExpected += student.monthlyFee;
+        const { totalDue } = getOverallPaymentStatus(student, payments, new Date(year, month-1, 0));
+        totalDueOutstanding += totalDue;
     });
 
     const totalPaid = payments
         .filter(p => p.year === year && p.month === month)
         .reduce((sum, p) => sum + p.amount, 0);
         
-    // simplified due for the month view
-    const totalDue = totalExpected - totalPaid;
+    const totalDueForMonth = (totalExpected + totalDueOutstanding) - totalPaid;
 
-    return { totalExpected, totalPaid, totalDue: totalDue > 0 ? totalDue : 0 };
+    return { totalExpected, totalPaid, totalDue: totalDueForMonth > 0 ? totalDueForMonth : 0 };
 }

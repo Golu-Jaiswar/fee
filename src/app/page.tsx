@@ -4,13 +4,15 @@ import * as React from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { StudentDataTable } from "@/components/students/student-data-table";
 import { columns } from "@/components/students/columns";
-import { getPaymentStatus, getOverallPaymentStatus, getYearlySummary, getMonthlySummary } from "@/lib/utils";
+import { getPaymentStatus, getOverallPaymentStatus, getMonthlySummary } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Student, Payment } from "@/lib/types";
-import { format, getYear } from "date-fns";
-import { IndianRupee, Users } from "lucide-react";
+import { format } from "date-fns";
+import { IndianRupee, Users, CheckCircle, XCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
 
 export default function DashboardPage() {
   const [students, setStudents] = React.useState<Student[]>([]);
@@ -25,7 +27,6 @@ export default function DashboardPage() {
     setPayments(newPayments);
   };
   
-  // Create a list of years from the first student's registration until the current year
   const getYearOptions = () => {
     if (students.length === 0) {
       return [new Date().getFullYear()];
@@ -47,7 +48,6 @@ export default function DashboardPage() {
     label: format(new Date(selectedYear, i), "MMMM"),
   }));
   
-  const yearlySummary = getYearlySummary(students, payments, selectedYear);
   const monthlySummary = getMonthlySummary(students, payments, selectedYear, selectedMonth);
 
   const filteredStudents = students.filter(student =>
@@ -59,6 +59,10 @@ export default function DashboardPage() {
     ...getPaymentStatus(student, selectedMonth, selectedYear, payments),
     ...getOverallPaymentStatus(student, payments)
   }));
+  
+  const unpaidStudents = studentsWithStatus.filter(s => s.status === 'Unpaid' || s.status === 'Partial');
+  const paidStudents = studentsWithStatus.filter(s => s.status === 'Paid' || s.status === 'Overpaid');
+
 
   const newAdmissions = students.filter(s => {
       const regDate = new Date(s.registrationDate);
@@ -67,12 +71,21 @@ export default function DashboardPage() {
 
   return (
     <AppShell onStudentUpdate={(newStudents, newPayments) => onDataUpdate(newStudents, newPayments)} students={students} payments={payments}>
-      {/* Yearly Summary */}
+      {/* Filters */}
       <Card>
         <CardHeader>
-            <div className="flex justify-between items-center">
-                <CardTitle>Yearly Summary for {selectedYear}</CardTitle>
-                <Select value={selectedYear.toString()} onValueChange={(value) => setSelectedYear(Number(value))}>
+            <CardTitle>Student Overview</CardTitle>
+            <CardDescription>Filter students by name and view status for a specific month.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col sm:flex-row gap-4">
+            <Input 
+                placeholder="Search by student name..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="max-w-sm"
+            />
+             <div className="flex gap-4">
+                 <Select value={selectedYear.toString()} onValueChange={(value) => setSelectedYear(Number(value))}>
                     <SelectTrigger className="w-[180px]">
                         <SelectValue placeholder="Select Year" />
                     </SelectTrigger>
@@ -82,65 +95,17 @@ export default function DashboardPage() {
                         ))}
                     </SelectContent>
                 </Select>
+                <Select value={selectedMonth.toString()} onValueChange={(value) => setSelectedMonth(Number(value))}>
+                    <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Select Month" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {monthOptions.map(month => (
+                            <SelectItem key={month.value} value={month.value.toString()}>{month.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </div>
-          <CardDescription>
-            An overview of your finances for the selected year.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Expected</CardTitle>
-              <IndianRupee className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">₹{yearlySummary.totalExpected.toLocaleString()}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Collected</CardTitle>
-              <IndianRupee className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">₹{yearlySummary.totalPaid.toLocaleString()}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Due</CardTitle>
-              <IndianRupee className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">₹{yearlySummary.totalDue.toLocaleString()}</div>
-            </CardContent>
-          </Card>
-        </CardContent>
-      </Card>
-
-      {/* Filters */}
-      <Card>
-        <CardHeader>
-            <CardTitle>Student Overview</CardTitle>
-            <CardDescription>Filter students by name and view status for a specific month.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex gap-4">
-            <Input 
-                placeholder="Search by student name..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="max-w-sm"
-            />
-            <Select value={selectedMonth.toString()} onValueChange={(value) => setSelectedMonth(Number(value))}>
-                <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Select Month" />
-                </SelectTrigger>
-                <SelectContent>
-                    {monthOptions.map(month => (
-                        <SelectItem key={month.value} value={month.value.toString()}>{month.label}</SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
         </CardContent>
       </Card>
       
@@ -180,13 +145,70 @@ export default function DashboardPage() {
           </Card>
         </CardContent>
       </Card>
+      
+      <div className="grid md:grid-cols-2 gap-8">
+        {/* Unpaid Students */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <XCircle className="h-6 w-6 text-destructive" />
+              <CardTitle>Unpaid Students ({unpaidStudents.length})</CardTitle>
+            </div>
+            <CardDescription>
+              Students with outstanding fees for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {unpaidStudents.length > 0 ? (
+              <ul className="space-y-3">
+                {unpaidStudents.map(student => (
+                  <li key={student.id} className="flex items-center justify-between p-2 rounded-md border">
+                    <div className="font-medium">{student.name}</div>
+                    <Badge variant="destructive">Due: ₹{(student.dueForMonth - student.totalPaidForMonth).toLocaleString()}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">No outstanding fees. Everyone has paid!</p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Paid Students */}
+        <Card>
+          <CardHeader>
+             <div className="flex items-center gap-2">
+              <CheckCircle className="h-6 w-6 text-green-600" />
+              <CardTitle>Paid Students ({paidStudents.length})</CardTitle>
+            </div>
+            <CardDescription>
+              Students who have cleared their fees for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {paidStudents.length > 0 ? (
+              <ul className="space-y-3">
+                {paidStudents.map(student => (
+                  <li key={student.id} className="flex items-center justify-between p-2 rounded-md border">
+                    <div className="font-medium">{student.name}</div>
+                     <Badge variant="default">{student.status}</Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">No students have paid their fees yet.</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
 
       {/* Student Data Table */}
        <Card>
         <CardHeader>
-          <CardTitle>Student Fee Status</CardTitle>
+          <CardTitle>Detailed Fee Status</CardTitle>
           <CardDescription>
-            Fee payment details for all students for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}.
+            Complete payment details for all students for {format(new Date(selectedYear, selectedMonth - 1), "MMMM yyyy")}.
           </CardDescription>
         </CardHeader>
         <CardContent>
