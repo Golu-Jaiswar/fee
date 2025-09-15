@@ -18,7 +18,6 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { AddStudentDialog } from "../students/add-student-dialog";
-import { Student, Payment } from "@/lib/types";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: Home },
@@ -101,7 +100,7 @@ export function AppShell({ children, onStudentUpdate }: { children: React.ReactN
       <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
           {mobileNav}
-          <div className="ml-auto">
+           <div className="ml-auto flex items-center gap-2">
              <AddStudentDialog onStudentUpdate={onStudentUpdate} />
           </div>
         </header>

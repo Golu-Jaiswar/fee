@@ -20,7 +20,7 @@ export function StudentCard({ student, onUpdate }: StudentCardProps) {
     if (student.status === "Unpaid" || student.status === "Partial") statusBadge = "destructive";
     
     return (
-        <Card className="flex flex-col h-full">
+        <Card className="flex flex-col h-full w-full">
             <CardHeader>
                 <div className="flex justify-between items-start">
                     <CardTitle className="text-xl">{student.name}</CardTitle>
@@ -56,7 +56,7 @@ export function StudentCard({ student, onUpdate }: StudentCardProps) {
                 </div>
             </CardContent>
              <CardFooter className="text-xs text-muted-foreground">
-                <p>Subjects: {student.subjects}</p>
+                <p className="truncate">Subjects: {student.subjects}</p>
             </CardFooter>
         </Card>
     )
