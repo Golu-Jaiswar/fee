@@ -10,13 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Student, Payment } from "@/lib/types";
 import { format } from "date-fns";
 import { StudentCard } from "@/components/students/student-card";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
 import { getStudents, getPayments } from "@/lib/data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Download } from "lucide-react";
@@ -194,27 +187,17 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
             
-              {/* Student Cards Carousel */}
+              {/* Student Cards */}
               {studentsWithStatus.length > 0 ? (
-                <Carousel
-                  opts={{
-                    align: "start",
-                  }}
-                  className="w-full"
-                >
-                  <CarouselContent className="-ml-2 sm:-ml-4">
-                    {studentsWithStatus.map((student) => (
-                      <CarouselItem key={student.id} className="pl-2 sm:pl-4 basis-full sm:basis-1/2 lg:basis-1/3">
-                        <StudentCard 
-                          student={student} 
-                          onUpdate={fetchData}
-                        />
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                  <CarouselPrevious />
-                  <CarouselNext />
-                </Carousel>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {studentsWithStatus.map((student) => (
+                    <StudentCard 
+                      key={student.id}
+                      student={student} 
+                      onUpdate={fetchData}
+                    />
+                  ))}
+                </div>
               ) : (
                    <Card>
                       <CardContent className="pt-6">
