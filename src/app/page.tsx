@@ -202,9 +202,9 @@ export default function DashboardPage() {
                   }}
                   className="w-full"
                 >
-                  <CarouselContent className="-ml-2 md:-ml-4">
+                  <CarouselContent className="-ml-2 sm:-ml-4">
                     {studentsWithStatus.map((student) => (
-                      <CarouselItem key={student.id} className="pl-2 md:pl-4 basis-full sm:basis-1/2 lg:basis-1/3">
+                      <CarouselItem key={student.id} className="pl-2 sm:pl-4 basis-full sm:basis-1/2 lg:basis-1/3">
                         <StudentCard 
                           student={student} 
                           onUpdate={fetchData}
@@ -212,8 +212,8 @@ export default function DashboardPage() {
                       </CarouselItem>
                     ))}
                   </CarouselContent>
-                  <CarouselPrevious className="hidden sm:flex" />
-                  <CarouselNext className="hidden sm:flex" />
+                  <CarouselPrevious />
+                  <CarouselNext />
                 </Carousel>
               ) : (
                    <Card>
